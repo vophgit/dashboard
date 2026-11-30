@@ -79,6 +79,40 @@
   .side-panel{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;}
   .side-panel h3{font-size:12.5px; margin:0; padding:9px 12px; background:var(--brand-soft); color:var(--brand-dark);}
   .side-panel .side-body{padding:10px 12px;}
+  #prijemSide.has-new{border-color:var(--brand); box-shadow:0 0 0 2px var(--brand-soft);}
+  #prijemSide.has-new h3{background:var(--brand); color:var(--on-brand);}
+  .prijem-badge{display:none; margin-left:4px; min-width:18px; padding:0 5px; border-radius:9px;
+    background:var(--on-brand); color:var(--brand-dark); font-size:11px; line-height:18px; text-align:center;}
+  .prijem-badge.on{display:inline-block;}
+  .alert-row.prijem b{color:var(--brand-dark);} .alert-row.prijem{color:var(--ink);}
+  .alert-row.prijem .miss{color:var(--amber); font-style:italic;}
+  .prijem-seenall{font:inherit; font-size:11px; margin-top:6px; padding:3px 8px; border-radius:5px;
+    border:1px solid var(--line); background:var(--surface); color:var(--muted); cursor:pointer;}
+  .prijem-seenall:hover{border-color:var(--brand); color:var(--brand-dark);}
+  .prijem-list{display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:10px;}
+  .prijem-card{border:1px solid var(--line); border-radius:8px; padding:9px 10px; background:var(--surface); min-width:0;}
+  .prijem-card.new{border-color:var(--brand); background:var(--brand-softer);}
+  .prijem-card.flash{animation:vophPrijemFlash 2.6s ease-out;}
+  @keyframes vophPrijemFlash{0%{box-shadow:0 0 0 4px var(--brand);} 100%{box-shadow:0 0 0 0 transparent;}}
+  .prijem-head{display:flex; justify-content:space-between; align-items:baseline; gap:6px; font-size:11.5px; color:var(--muted);}
+  .prijem-head b{color:var(--ink); font-size:12.5px;}
+  .prijem-new-tag{font-size:10px; font-weight:700; color:var(--on-brand); background:var(--brand); border-radius:4px; padding:1px 5px;}
+  .prijem-dod{font-size:13px; margin:4px 0 6px; color:var(--ink); overflow-wrap:anywhere;}
+  .prijem-dod.miss{color:var(--amber); font-style:italic; font-size:12px;}
+  .prijem-fotos{display:flex; gap:5px; flex-wrap:wrap;}
+  .attachment-thumb.prijem-foto{width:76px; height:76px; border-radius:6px; cursor:zoom-in;}
+  .prijem-nofoto{width:76px; height:76px; border-radius:6px; border:1px dashed var(--line); font-size:10.5px;
+    color:var(--muted); display:flex; align-items:center; justify-content:center; text-align:center;}
+  .prijem-foot{display:flex; justify-content:space-between; align-items:center; margin-top:6px; font-size:11px;}
+  .prijem-foot a{color:var(--muted);} .prijem-foot a:hover{color:var(--brand-dark);}
+  .prijem-foot button{font:inherit; font-size:11px; border:none; background:none; color:var(--brand-dark); cursor:pointer; padding:0;}
+  .prijem-more{margin-top:10px;}
+  .prijem-more button{font:inherit; font-size:12px; padding:5px 10px; border-radius:6px; border:1px solid var(--line);
+    background:var(--surface); color:var(--ink); cursor:pointer;}
+  #prijemLightbox{position:fixed; inset:0; z-index:1000; background:rgba(0,0,0,.82); display:none;
+    align-items:center; justify-content:center; cursor:zoom-out; padding:16px;}
+  #prijemLightbox.open{display:flex;}
+  #prijemLightbox img{max-width:100%; max-height:100%; border-radius:6px;}
   .side-empty{font-size:12px; color:var(--muted);}
   .alert-row{font-size:12.5px; padding:5px 0; border-top:1px solid var(--line); cursor:pointer;}
   .alert-row:hover{background:var(--brand-softer);}
@@ -394,6 +428,9 @@
 </head>
 <body>
 
+<!-- PŘÍJEM ZBOŽÍ — zvětšená fotka -->
+<div id="prijemLightbox" onclick="this.classList.remove('open')"><img id="prijemLightboxImg" alt=""></div>
+
 <!-- NOTIFIKACE — plovoucí zvoneček (pravý dolní roh obrazovky) -->
 <div id="notifDock">
   <button id="notifBell" onclick="vophNotifToggle(event)" title="Upozornění">
@@ -464,6 +501,10 @@
 <div class="layout">
 
   <aside class="sidebar">
+    <div class="side-panel" id="prijemSide">
+      <h3>📦 Přišlo zboží <span class="prijem-badge" id="prijemBadge"></span></h3>
+      <div class="side-body" id="panelPrijem"><div class="side-empty">Načítám…</div></div>
+    </div>
     <div class="side-panel">
       <h3>▲ Priorita</h3>
       <div class="side-body" id="panelPriority"></div>
@@ -494,6 +535,18 @@
 
   <section id="statsSection">
     <div class="grid-stats" id="statsGrid"><div class="stat"><div class="num">…</div><div class="lbl">načítám</div></div></div>
+  </section>
+
+  <!-- PŘÍJEM ZBOŽÍ — fotky z Discordu #příjem (zapisuje Discord bot skladu do prijem/) -->
+  <section class="panel" id="prijemPanel">
+    <div class="panel-head">
+      <h2>📦 Příjem zboží</h2>
+      <div class="desc">Fotky z Discordu <span class="mono">#příjem</span>. Ke fotce napiš dodavatele (do stejné zprávy nebo hned za ni). Kliknutím na fotku ji zvětšíš.</div>
+    </div>
+    <div class="panel-body">
+      <div class="prijem-list" id="prijemList"><div class="side-empty">Načítám…</div></div>
+      <div class="prijem-more" id="prijemMore"></div>
+    </div>
   </section>
 
   <!-- PORADA — probíhající a nadcházející porady (viditelné jen účastníkům; Nam/Duc vidí vše) -->
@@ -724,6 +777,16 @@ function vophBuildNotifications(){
     }
   });
 
+  /* 3) Přišlo zboží (Discord #příjem) — hlásí se všem */
+  prijmy.forEach(p => {
+    const ts = Date.parse(p.cas);
+    if(isNaN(ts) || ts < Date.now() - PRIJEM_ALERT_DAYS * 86400000) return;
+    out.push({ key: vophPrijemKey(p.id), id: p.id, ref: "", ts, kind: "prijem", ico: "📦",
+               label: "Přišlo zboží", who: p.autor || "?",
+               snippet: p.dodavatel ? vophNotifShorten(p.dodavatel, 110)
+                                    : `dodavatel neuveden · ${vophPrijemFotkyText((p.fotky || []).length)}` });
+  });
+
   const read = vophNotifReadSet();
   out.forEach(n => { n.read = read.has(n.key); });
   // nepřečtené nahoru, uvnitř skupin od nejnovějšího
@@ -732,6 +795,166 @@ function vophBuildNotifications(){
 }
 
 let vophNotifCache = [];
+
+/* ============================================================
+   PŘÍJEM ZBOŽÍ — z Discordu #příjem
+   ------------------------------------------------------------
+   Discord bot skladu (C:\Bots\discord-sklad\prijem.py na serveru) zapisuje
+   prijem/prijem.jsonl (jeden řádek = jeden příjem, nejnovější první)
+   a fotky do prijem/foto/. Dashboard jen čte.
+   „Viděno" se drží stejně jako přečtené notifikace (localStorage, klíč prijem|<id>).
+============================================================ */
+const PRIJEM_FILE = "prijem/prijem.jsonl";
+const PRIJEM_ALERT_DAYS = 3;          // jak staré příjmy ještě hlásí „Přišlo zboží"
+const PRIJEM_POLL_MS = 2 * 60 * 1000; // jak často se mezi načteními hlídá nový příjem
+const PRIJEM_SHOW = 8;                // kolik karet ukázat, než se rozbalí „Zobrazit všechny"
+let prijmy = [];
+let prijemShowAll = false;
+
+async function vophPrijemLoad(){
+  const token = vophToken();
+  if(!token) return [];
+  try{
+    const res = await fetch(`https://api.github.com/repos/${VOPH_OWNER}/${VOPH_REPO}/contents/${PRIJEM_FILE}`,
+      { headers:{ "Authorization":"Bearer "+token, "Accept":"application/vnd.github.raw+json" }, cache:"no-store" });
+    if(!res.ok) return [];  // 404 = bot ještě nic nezapsal; chyba tokenu se ohlásí u úkolů
+    const text = await res.text();
+    return text.split("\n").filter(Boolean)
+      .map(l => { try{ return JSON.parse(l); }catch(e){ return null; } })
+      .filter(Boolean)
+      .sort((a, b) => String(b.cas).localeCompare(String(a.cas)));
+  }catch(e){ return []; }
+}
+
+function vophPrijemKey(id){ return "prijem|" + id; }
+function vophPrijemIsNew(p, read){
+  const ts = Date.parse(p.cas);
+  return !isNaN(ts) && Date.now() - ts <= PRIJEM_ALERT_DAYS * 86400000 && !read.has(vophPrijemKey(p.id));
+}
+function vophPrijemNew(){
+  const read = vophNotifReadSet();
+  return prijmy.filter(p => vophPrijemIsNew(p, read));
+}
+function vophPrijemFotkyText(n){ return n === 1 ? "1 fotka" : (n >= 2 && n <= 4 ? `${n} fotky` : `${n} fotek`); }
+
+function vophRenderPrijem(){
+  const read = vophNotifReadSet();
+  const nove = prijmy.filter(p => vophPrijemIsNew(p, read));
+
+  /* --- boční panel „Přišlo zboží" --- */
+  const side = document.getElementById("panelPrijem");
+  document.getElementById("prijemSide").classList.toggle("has-new", nove.length > 0);
+  const badge = document.getElementById("prijemBadge");
+  badge.textContent = nove.length;
+  badge.classList.toggle("on", nove.length > 0);
+  if(nove.length){
+    side.innerHTML = nove.slice(0, 6).map(p => `
+      <div class="alert-row prijem" onclick="vophPrijemOpen('${vophEscJs(p.id)}')" title="Zobrazit příjem">
+        <b>${vophEsc(p.autor || "?")} · ${vophEsc(vophFormatDateTime(p.cas))}</b>
+        ${p.dodavatel ? vophEsc(vophNotifShorten(p.dodavatel, 80)) : `<span class="miss">dodavatel neuveden</span>`}
+        · ${vophPrijemFotkyText((p.fotky || []).length)}
+      </div>`).join("")
+      + (nove.length > 6 ? `<div class="side-empty">…a další ${nove.length - 6}</div>` : "")
+      + `<button class="prijem-seenall" onclick="vophPrijemSeenAll()">✓ Vše viděno</button>`;
+  } else {
+    side.innerHTML = `<div class="side-empty">Nic nového.${prijmy.length
+      ? ` Poslední příjem ${vophEsc(vophFormatDateTime(prijmy[0].cas))}.` : ""}</div>`;
+  }
+  document.title = (nove.length ? `(📦 ${nove.length}) ` : "") + document.title.replace(/^\(📦 \d+\) /, "");
+
+  /* --- sekce „Příjem zboží" --- */
+  const list = document.getElementById("prijemList");
+  if(!prijmy.length){
+    list.innerHTML = `<div class="side-empty">Zatím žádné příjmy — objeví se, jakmile někdo vyfotí příjem do Discordu #příjem.</div>`;
+    document.getElementById("prijemMore").innerHTML = "";
+    return;
+  }
+  const shown = prijemShowAll ? prijmy : prijmy.slice(0, PRIJEM_SHOW);
+  list.innerHTML = shown.map(p => {
+    const isNew = vophPrijemIsNew(p, read);
+    const fotos = (p.fotky || []).map(f => f.soubor
+      ? `<img class="attachment-thumb prijem-foto" data-path="${vophEscAttr(f.soubor)}" src="" alt=""
+              title="${vophEscAttr(f.nazev || "")}" onclick="vophPrijemFoto('${vophEscJs(f.soubor)}')">`
+      : `<span class="prijem-nofoto" title="${vophEscAttr(f.nazev || "")}">fotka se nenahrála</span>`).join("");
+    return `
+      <div class="prijem-card ${isNew ? "new" : ""}" data-prijem="${vophEscAttr(p.id)}">
+        <div class="prijem-head">
+          <span><b>${vophEsc(p.autor || "?")}</b> · ${vophEsc(vophFormatDateTime(p.cas))}</span>
+          ${isNew ? `<span class="prijem-new-tag">NOVÉ</span>` : ""}
+        </div>
+        <div class="prijem-dod ${p.dodavatel ? "" : "miss"}">${p.dodavatel ? vophEsc(p.dodavatel) : "dodavatel neuveden"}</div>
+        <div class="prijem-fotos">${fotos}</div>
+        <div class="prijem-foot">
+          ${p.discord ? `<a href="${vophEscAttr(p.discord)}" target="_blank" rel="noopener">otevřít v Discordu ↗</a>` : "<span></span>"}
+          ${isNew ? `<button onclick="vophPrijemSeen('${vophEscJs(p.id)}')">✓ Viděno</button>` : ""}
+        </div>
+      </div>`;
+  }).join("");
+  document.getElementById("prijemMore").innerHTML = prijmy.length > PRIJEM_SHOW
+    ? `<button onclick="prijemShowAll = !prijemShowAll; vophRenderPrijem()">${prijemShowAll
+        ? "Zobrazit méně" : `Zobrazit všechny (${prijmy.length})`}</button>` : "";
+  vophLoadThumbnails();
+}
+
+function vophPrijemSeen(id){
+  const read = vophNotifReadSet();
+  read.add(vophPrijemKey(id));
+  vophNotifSaveRead(read);
+  vophRenderPrijem();
+  vophRenderNotifications();
+}
+
+function vophPrijemSeenAll(){
+  const read = vophNotifReadSet();
+  prijmy.forEach(p => read.add(vophPrijemKey(p.id)));
+  vophNotifSaveRead(read);
+  vophRenderPrijem();
+  vophRenderNotifications();
+}
+
+/* Proklik z bočního panelu / zvonečku: označit viděné, doskrolovat na kartu a bliknout */
+function vophPrijemOpen(id){
+  const idx = prijmy.findIndex(p => p.id === id);
+  if(idx >= PRIJEM_SHOW) prijemShowAll = true;
+  vophPrijemSeen(id);
+  setTimeout(() => {
+    const card = [...document.querySelectorAll(".prijem-card")].find(el => el.dataset.prijem === id);
+    const target = card || document.getElementById("prijemPanel");
+    target.scrollIntoView({ behavior:"smooth", block:"center" });
+    if(card){
+      card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash");
+      setTimeout(() => card.classList.remove("flash"), 3000);
+    }
+  }, 60);
+}
+
+/* Zvětšená fotka — obsah z privátního repa jde jen přes autentizovaný fetch (stejná cache jako náhledy příloh) */
+async function vophPrijemFoto(path){
+  const box = document.getElementById("prijemLightbox");
+  const img = document.getElementById("prijemLightboxImg");
+  let url = vophThumbCache[path];
+  if(!url || url === "loading" || url === "failed"){
+    await vophFetchThumbnail(path);
+    url = vophThumbCache[path];
+  }
+  if(!url || url === "failed"){ alert("Fotku se nepodařilo načíst."); return; }
+  img.src = url;
+  box.classList.add("open");
+}
+document.addEventListener("keydown", ev => {
+  const box = document.getElementById("prijemLightbox");
+  if(ev.key === "Escape" && box) box.classList.remove("open");
+});
+
+/* Hlídání nových příjmů mezi ručními načteními (jen když je karta vidět) */
+setInterval(async () => {
+  if(document.hidden || !vophToken()) return;
+  const fresh = await vophPrijemLoad();
+  if(JSON.stringify(fresh) === JSON.stringify(prijmy)) return;
+  prijmy = fresh;
+  vophRenderPrijem();
+  vophRenderNotifications();
+}, PRIJEM_POLL_MS);
 
 function vophRenderNotifications(){
   const dock = document.getElementById("notifDock");
@@ -758,7 +981,7 @@ function vophRenderNotifications(){
       <span class="notif-body">
         <span class="notif-title"><span class="notif-kind">${n.label}</span>${n.task ? " — " + vophEsc(n.task) : ""}</span>
         <div class="notif-snippet">${n.kind === "comment" ? "„" + vophEsc(n.snippet) + "“" : vophEsc(n.snippet)}</div>
-        <div class="notif-meta">${vophEsc(n.who)} · ${vophEsc(vophFormatDateTime(new Date(n.ts).toISOString()))} · <span class="mono">${n.id}</span></div>
+        <div class="notif-meta">${vophEsc(n.who)} · ${vophEsc(vophFormatDateTime(new Date(n.ts).toISOString()))}${n.kind === "prijem" ? "" : ` · <span class="mono">${n.id}</span>`}</div>
       </span>
     </div>`).join("");
 }
@@ -800,6 +1023,7 @@ function vophNotifOpen(key){
   vophNotifClose();
 
   if(!n){ vophRenderNotifications(); return; }
+  if(n.kind === "prijem"){ vophPrijemOpen(n.id); return; }
 
   // Filtry v tabulce Úkol vynulovat, ať úkol není náhodou schovaný
   ["fSearch","fSection","fDomain","fDueFrom","fDueTo"].forEach(id => {
@@ -909,10 +1133,11 @@ async function vophFetchJsonl(path){
 
 async function vophLoadAll(){
   document.getElementById("lastLoaded").textContent = "načítám…";
-  [openTasks, doneTasks, porady] = await Promise.all([
+  [openTasks, doneTasks, porady, prijmy] = await Promise.all([
     vophFetchJsonl("task-all.jsonl"),
     vophFetchJsonl("completions-log.jsonl"),
-    vophPoradyLoad()
+    vophPoradyLoad(),
+    vophPrijemLoad()
   ]);
   document.getElementById("lastLoaded").textContent = "aktualizováno " + vophFormatDateTime(new Date().toISOString());
   vophPopulateFilterOptions();
@@ -1023,6 +1248,7 @@ function vophPopulateFilterOptions(){
 ============================================================ */
 function vophRenderAll(){
   vophRenderNotifications();
+  vophRenderPrijem();
   vophRenderPorady();
   vophRenderStats();
   vophRenderSidePanels();
